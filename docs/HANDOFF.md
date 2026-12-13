@@ -6,7 +6,7 @@
 ## 范围（2026-12-13 已定）
 
 - P0：在 V30 上配好上游 App 替换 IP Webcam；实测开机自启、锁屏、画质、麦克风、对讲；HA 改用 ONVIF 集成；掉线提醒 `honor_v30_offline_alert` 改用新实体（HA 端改动在 home-assistant 仓库里做）。
-- P1：`/info.json` 加 `charging`。**已完成**（提交 78adbe7，单元测试 `DeviceStatusTest` 通过，手机上还没验）。
+- P1：`/info.json` 加 `charging`。**已完成**（提交 78adbe7，单元测试 `DeviceStatusTest` 通过，手机上已验证）。
 - 不做：HA 推语音、充电保护、MQTT、呼叫按钮、桌面模式、自动更新。
 
 ## 当前状态（2026-12-13 12:55）
