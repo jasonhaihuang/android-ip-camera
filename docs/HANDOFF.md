@@ -9,7 +9,7 @@
 - P1：`/info.json` 加 `charging`。**已完成**（提交 78adbe7，单元测试 `DeviceStatusTest` 通过，手机上已验证）。
 - 不做：HA 推语音、充电保护、MQTT、呼叫按钮、桌面模式、自动更新。
 
-## 当前状态（2026-12-13 20:56）
+## 当前状态（2026-12-14）
 
 - 手机实际是 Android 12（API 31，MagicOS 4.2），滑动锁屏，没有密码。
 - 测试版（上游 0.24.0 + `charging` 字段，提交 78adbe7）已装到 V30，包名还是上游的 `com.github.digitallyrefined.androidipcamera`。
@@ -44,4 +44,5 @@
 1. （已完成，见上）确认开机后相机打不开的原因：等用户把 USB 切到「传输文件」（**期间不要打开 App**），然后 `adb logcat -d | grep -iE "StreamingService|foreground service not allowed|SecurityException"`，再看 `dumpsys activity services com.github.digitallyrefined.androidipcamera` 的前台服务类型。以后可在开发者选项打开「“仅充电”模式下允许 ADB 调试」免得每次重启都要切（要先问用户）。
 2. **用户已选 B（2026-12-13）**：不改代码。每次重启后手动解锁、打开一次 App；HA 掉线提醒 `honor_v30_offline_alert` 要改成看画面（快照/摄像头实体是否可用），不能只看端口。方案 A（Android 11–13 也发全屏通知拉起界面）不做。
 3. 问用户要不要授予位置权限，用来读 Wi-Fi 信号。
-4. HA 端：接入 ONVIF 集成（主机 `https://192.168.3.85`，端口 8000，可能要关证书校验或者改用 http）；用 REST 传感器读 `/info.json`；改掉线提醒 `honor_v30_offline_alert`。这些交给 home-assistant 仓库的会话做，删 IP Webcam 集成前先问用户。
+4. **HA 端已完成（2026-12-14，home-assistant 仓库提交 3fd45fb）**：ONVIF 集成（主机 `https://192.168.3.85`、端口 8000，用户本人添加）→ `camera.it_nook_v30pro_mainstream`；REST 读 `/info.json` 出电量、充电、温度、Wi-Fi、当前镜头；`select.honor_v30_lens` 切镜头（请求 `/?camera=<id>`，`/control/*` 不认参数）；`binary_sensor.honor_v30_picture` 每 5 分钟取快照，掉线提醒 `honor_v30_offline_alert` 改看它。用户要求删掉的旧 IP Webcam / mjpeg 集成和清晰度菜单都已删。详情见 home-assistant 仓库 `docs/设备清单.md`。
+5. 剩下：Wi-Fi 信号要位置权限（等用户定）；后置镜头画面倒 180°（App 里按镜头设旋转）；锁屏几小时/过夜没测。
