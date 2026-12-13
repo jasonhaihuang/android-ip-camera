@@ -42,6 +42,6 @@
 ## 下一步
 
 1. （已完成，见上）确认开机后相机打不开的原因：等用户把 USB 切到「传输文件」（**期间不要打开 App**），然后 `adb logcat -d | grep -iE "StreamingService|foreground service not allowed|SecurityException"`，再看 `dumpsys activity services com.github.digitallyrefined.androidipcamera` 的前台服务类型。以后可在开发者选项打开「“仅充电”模式下允许 ADB 调试」免得每次重启都要切（要先问用户）。
-2. **等用户定**：A. 小改代码：Android 11–13 上相机打开失败（或开机时）也发上游现成的全屏通知，锁屏时自动把界面拉起来拿相机权限，改完重启再测（荣耀是否放行全屏通知要实测）；B. 不改代码：每次重启后手动解锁打开一次 App，靠 HA 掉线提醒（提醒要看画面实体，不能只看端口）。A 超出原定范围，必须用户同意才做。
+2. **用户已选 B（2026-12-13）**：不改代码。每次重启后手动解锁、打开一次 App；HA 掉线提醒 `honor_v30_offline_alert` 要改成看画面（快照/摄像头实体是否可用），不能只看端口。方案 A（Android 11–13 也发全屏通知拉起界面）不做。
 3. 问用户要不要授予位置权限，用来读 Wi-Fi 信号。
 4. HA 端：接入 ONVIF 集成（主机 `https://192.168.3.85`，端口 8000，可能要关证书校验或者改用 http）；用 REST 传感器读 `/info.json`；改掉线提醒 `honor_v30_offline_alert`。这些交给 home-assistant 仓库的会话做，删 IP Webcam 集成前先问用户。

@@ -77,4 +77,4 @@
 （进行中，详表见 HANDOFF.md）
 
 - 亮屏前台：快照、MJPEG、音频、对讲、认证、`charging` 字段都正常。
-- 开机自启（2026-12-13 12:54，不碰屏幕）：网页服务 46 秒恢复，但相机打不开（快照 503 `no frame`，`cameraActive` false），与第 3 节的分析一致，已用 logcat 确认（CameraService `Access ... has been restricted`，`allowWhileInUsePermissionInFgs=false`）。另外发现上游的全屏通知兜底只靠 Android 14 的 `SecurityException` 触发，Android 12 上不会触发，详见 HANDOFF.md。
+- 开机自启（2026-12-13 12:54，不碰屏幕）：网页服务 46 秒恢复，但相机打不开（快照 503 `no frame`，`cameraActive` false），与第 3 节的分析一致，已用 logcat 确认（CameraService `Access ... has been restricted`，`allowWhileInUsePermissionInFgs=false`）。另外发现上游的全屏通知兜底只靠 Android 14 的 `SecurityException` 触发，Android 12 上不会触发，详见 HANDOFF.md。用户决定不改代码：重启后手动打开一次 App，HA 提醒按画面判断。
