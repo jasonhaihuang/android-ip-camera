@@ -45,4 +45,5 @@
 2. **用户已选 B（2026-12-13）**：不改代码。每次重启后手动解锁、打开一次 App；HA 掉线提醒 `honor_v30_offline_alert` 要改成看画面（快照/摄像头实体是否可用），不能只看端口。方案 A（Android 11–13 也发全屏通知拉起界面）不做。
 3. 问用户要不要授予位置权限，用来读 Wi-Fi 信号。
 4. **HA 端已完成（2026-12-14，home-assistant 仓库提交 3fd45fb）**：ONVIF 集成（主机 `https://192.168.3.85`、端口 8000，用户本人添加）→ `camera.it_nook_v30pro_mainstream`；REST 读 `/info.json` 出电量、充电、温度、Wi-Fi、当前镜头；`select.honor_v30_lens` 切镜头（请求 `/?camera=<id>`，`/control/*` 不认参数）；`binary_sensor.honor_v30_picture` 每 5 分钟取快照，掉线提醒 `honor_v30_offline_alert` 改看它。用户要求删掉的旧 IP Webcam / mjpeg 集成和清晰度菜单都已删。详情见 home-assistant 仓库 `docs/设备清单.md`。
-5. 剩下：Wi-Fi 信号要位置权限（等用户定）；后置镜头画面倒 180°（App 里按镜头设旋转）；锁屏几小时/过夜没测。
+5. **帧率低（2026-12-14 发现，待查）**：设置 30 帧，RTSP 实际只有 4–10 帧/秒；480p/720p、前置/后置、亮屏/熄屏都一样；码率约 2 Mbps，Wi-Fi -47 dBm，App 进程 CPU 约 28%，热状态 0，`activeCaptureApi=camerax`。MJPEG 10 秒约 23 帧（含开相机时间）。测法：ffprobe 读 `rtsps://…:8554/live` 的包时间戳。用户觉得比 IP Webcam（当时 480p、最多 10 帧 MJPEG）卡。下一步查 App 的采集/编码管线为什么掉帧。HA 那边清晰度菜单已加回（`select.honor_v30_quality`，`/?resolution=宽x高`）。
+6. 剩下：Wi-Fi 信号要位置权限（等用户定）；后置镜头画面倒 180°（App 里按镜头设旋转）；锁屏几小时/过夜没测。
