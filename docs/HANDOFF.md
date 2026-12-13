@@ -1,27 +1,25 @@
 # 交接与进度
 
-本仓库是 DigitallyRefined/android-ip-camera 的个人 fork，做一个替代 IP Webcam 的自用版（荣耀 V30 PRO，HA 用）。
-`upstream` 远端已禁推，不给上游提 PR；发 release、上架 F-Droid 前先问用户。设计见 [DESIGN.md](DESIGN.md)。
+本仓库是 DigitallyRefined/android-ip-camera 的个人 fork，自用版用来在荣耀 V30 PRO 上替代 IP Webcam，给 HA 当摄像头。
+`upstream` 远端已禁推，不给上游提 PR；发 release、上架 F-Droid 之前先问用户。范围和设计见 [DESIGN.md](DESIGN.md)。
 
-## 当前状态（2026-12-13）
+## 范围（2026-12-13 已定）
 
-- 已完成：读上游源码，写 `docs/DESIGN.md`（只有文档，没改代码）。
-- 关键发现：
-  - 手机实际是 **Android 12**（MagicOS 4.2），不是 10。开机能否直接用相机要实测。
-  - 上游已经有前台服务、开机自启（13 及以下直接起服务）、HTTP Basic 认证、MJPEG/快照、相机看门狗，所以只做小改。
-  - 缺 `/status`（充电状态、运行时长），默认端口 4444、开机自启默认关。
-  - 本机没装 Rust（cargo），OpenTunnel 原生库建不了，计划加 `-PskipOpenTunnel` 跳过。
-- 等用户确认：DESIGN.md 第 8 节的三个问题（先实测方案 A、测试期用 8081、改 applicationId 并跳过 OpenTunnel）。
+- P0：在 V30 上配好上游 App 替换 IP Webcam；实测开机自启、锁屏、画质、麦克风、对讲；HA 改用 ONVIF 集成；掉线提醒 `honor_v30_offline_alert` 改用新实体（HA 端改动在 home-assistant 仓库里做）。
+- P1：`/info.json` 加 `charging`。**已完成**（提交 78adbe7，单元测试 `DeviceStatusTest` 通过，手机上还没验）。
+- 不做：HA 推语音、充电保护、MQTT、呼叫按钮、桌面模式、自动更新。
 
-## 下一步（确认后）
+## 当前状态
 
-1. 加 `-PskipOpenTunnel`、改 applicationId 和默认值，能构建出 debug APK。
-2. 装到手机，实测开机自启（方案 A）；不行再做方案 B（全屏通知 + 锁屏上方透明 Activity）。
-3. 加 `/status` 和单元测试。
-4. 加进程级看门狗（AlarmManager）。
-5. 按 DESIGN.md 第 7 节验收；HA 侧接入交给 home-assistant 仓库。
+- 手机实际是 Android 12（API 31，MagicOS 4.2），不是 10。滑动锁屏，没有密码。
+- 构建：`ANDROID_HOME=/Volumes/DevTools/Android/sdk ./gradlew :app:assembleDebug -x buildOpenTunnelNative -PenableAbiSplits=false`。本机没装 Rust，所以跳过 OpenTunnel 原生库。
+- 测试版正在通过 adb 安装：荣耀会弹「风险提示」确认框，要用户在手机上点「继续安装」，agent 不替用户点。
+- IP Webcam（`com.pas.webcam`）还在手机上，占着 8080。12:19 的截图里有一条「IP Webcam 无法使用摄像头」提示。
 
-## 注意
+## 下一步
 
-- 重启手机后 USB 默认「仅充电」，adb 会断，要请用户在手机上选「传输文件」。
-- 密码只在手机上设，不进仓库。
+1. 装好后：授予相机/麦克风权限，在 App 里设用户名和密码（用户在手机上设），打开 Start on Boot 和 ONVIF，端口先用默认 4444，避开 IP Webcam。
+2. 测 `curl -u` 访问 `/video/snapshot`、`/info.json`（看有没有 `charging`）、`/audio`，再用网页按住说话测对讲。
+3. 实测开机自启：要重启手机。重启前先问用户，因为重启会让 HA 摄像头断一阵，IP Webcam 也不会自启。重启后 USB 默认是「仅充电」，要请用户在手机上选「传输文件」。还要先在 MagicOS 的「应用启动管理」里允许本 App 自启动。
+4. 如果在 Android 12 上开机后相机被拒（logcat 里有 `Camera/microphone foreground service not allowed`），把补救方案提给用户定。
+5. HA 端：ONVIF 集成接入、改掉线提醒，交给 home-assistant 仓库的会话做。删 IP Webcam 集成、卸载 IP Webcam 之前先问用户。
