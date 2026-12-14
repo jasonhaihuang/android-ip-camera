@@ -12,6 +12,9 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import androidx.camera.core.ImageProxy
+import java.util.concurrent.locks.ReentrantReadWriteLock
+import kotlin.concurrent.read
+import kotlin.concurrent.write
 
 /**
  * Hardware H.264 encoder. Two input modes:
@@ -35,7 +38,15 @@ class H264HardwareEncoder(
     private val onNal: (ByteArray, Boolean, Long) -> Unit
 ) {
     private val codec: MediaCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+    /** Serialises the input side (feed/feedNv21) against release. The drain thread never takes it. */
     private val codecLock = Any()
+    /**
+     * Keeps the codec alive while the drain thread uses it: drain calls hold the read lock, the real
+     * release holds the write lock. The drain loop used to block in dequeueOutputBuffer while holding
+     * [codecLock], and because it re-took the lock at once, the feed thread rarely got in: on a
+     * byte-buffer encoder most camera frames were dropped (30 fps in, about 7 fps out).
+     */
+    private val releaseLock = ReentrantReadWriteLock()
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var codecReleased = false
     var inputSurface: Surface? = null
@@ -835,15 +846,18 @@ class H264HardwareEncoder(
         var partialPtsUs = 0L
         try {
             while (running) {
-                val idx = synchronized(codecLock) { codec.dequeueOutputBuffer(info, 10000) }
+                val idx = releaseLock.read {
+                    if (codecReleased) return
+                    codec.dequeueOutputBuffer(info, 10000)
+                }
                 if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    val format = synchronized(codecLock) { codec.outputFormat }
+                    val format = releaseLock.read { if (codecReleased) return; codec.outputFormat }
                     cacheCodecSpecificData(format)
                 } else if (idx >= 0) {
                     lastOutputAtMs = SystemClock.elapsedRealtime()
                     var prepared: H264ParameterSetCache.AccessUnit? = null
                     try {
-                        val buf = synchronized(codecLock) { codec.getOutputBuffer(idx) }
+                        val buf = releaseLock.read { if (codecReleased) null else codec.getOutputBuffer(idx) }
                         if (buf != null && info.size > 0) {
                             buf.position(info.offset)
                             buf.limit(info.offset + info.size)
@@ -864,7 +878,7 @@ class H264HardwareEncoder(
                             }
                         }
                     } finally {
-                        synchronized(codecLock) { codec.releaseOutputBuffer(idx, false) }
+                        releaseLock.read { if (!codecReleased) codec.releaseOutputBuffer(idx, false) }
                     }
                     // Never retain a MediaCodec output buffer while network work is scheduled.
                     prepared?.let {
@@ -936,11 +950,13 @@ class H264HardwareEncoder(
 
     private fun doRealRelease() {
         synchronized(codecLock) {
-            if (codecReleased) return
-            codecReleased = true
-            try { codec.stop() } catch (_: Exception) {}
-            try { codec.release() } catch (_: Exception) {}
-            try { inputSurface?.release() } catch (_: Exception) {}
+            releaseLock.write {
+                if (codecReleased) return
+                codecReleased = true
+                try { codec.stop() } catch (_: Exception) {}
+                try { codec.release() } catch (_: Exception) {}
+                try { inputSurface?.release() } catch (_: Exception) {}
+            }
             accessUnitAssembler.reset()
             partialFlags = 0
             Log.i(TAG, "H264HardwareEncoder resources actually released for: $this")
