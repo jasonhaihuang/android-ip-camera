@@ -49,6 +49,10 @@
    - 原因：V30 所有镜头的硬件等级都是 LIMITED，App 只对 FULL/LEVEL_3 开 GPU Surface 直通编码，所以 V30 一直走 CPU 喂帧（ImageAnalysis YUV → `feed()`）。`dumpsys media.camera` 显示相机每秒确实产出 30 帧，但编码器的 `drainLoop` 拿着 `codecLock` 阻塞在 `dequeueOutputBuffer(10ms)`，松开后马上又抢回去，`feed()` 很少拿到锁，帧大多被丢。
    - 修法：drain 线程不再拿 `codecLock`，改用 `ReentrantReadWriteLock`：drain 调用拿读锁，真正释放 codec（`doRealRelease`）拿写锁；喂帧那边照旧用 `codecLock` 和释放串行。
    - 实测（测试版装机，ffprobe 读 RTSP 包时间戳，每次 12 秒）：后置主摄 720p 30.0 帧，最大帧间隔 0.03 秒；1080p 30.0；前置广角 720p 26.8；子码流 29.8；熄屏 30.0。单元测试通过。
-   - 代价：App 进程 CPU 从约 28% 升到约 107%（8 核），热状态 0，GPU 45℃。还没测长时间运行的发热和耗电；如果嫌热，可以在 App 里把帧率调到 15。
+   - 发热对比（2026-12-14，720p 后置主摄，连续拉 RTSP 各 12 分钟，手机插 USB、电量 100%，室内）：
+     - 15 帧：电池 31→34℃，还在缓慢上升；App CPU 57–75%（约 65%）；系统热状态第 7 分钟起为 1（轻度）。
+     - 30 帧（紧接着测，起点 34℃）：电池 34→36℃；CPU 86–107%；热状态第 8 分钟起为 2（中度，可能开始降频）。
+     - 结论：用户选 15 帧，已用 `/?fps=15` 设好（`settings.fps=15`）。12 分钟还没到稳态，长时间（几小时）温度没测。
+     - 还能省的 CPU：CameraXCapture 的分析回调每帧都把 YUV 转一份 NV21 缓存（只给快照兜底用），可以改成按需转换；没做。
    - 构建：`ANDROID_HOME=/Volumes/DevTools/Android/sdk ./gradlew assembleDebug -x buildOpenTunnelNative`（本机没装 NDK 27.2，OpenTunnel 本来就关着）。
 6. 剩下：Wi-Fi 信号要位置权限（等用户定）；后置镜头画面倒 180°（App 里按镜头设旋转）；锁屏几小时/过夜没测。
