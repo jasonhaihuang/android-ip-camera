@@ -1470,7 +1470,15 @@ class StreamingService : LifecycleService() {
                 classifierFactory = { onLabel ->
                     if (SoundDetectionSettings.classification(this) ||
                         RecordingEventConfig.read(this).needsSoundClassification()) {
-                        SoundClassificationEngine({ soundModelStore.resolve() }, onLabel)
+                        SoundClassificationEngine({ soundModelStore.resolve() }, onLabel) { scores ->
+                            dogSoundCounter.onScores(
+                                scores,
+                                SoundDetectionSettings.confidence(
+                                    PreferenceManager.getDefaultSharedPreferences(this),
+                                ),
+                                System.currentTimeMillis(),
+                            )
+                        }
                     } else {
                         null
                     }

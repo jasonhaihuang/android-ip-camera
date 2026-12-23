@@ -2107,6 +2107,16 @@ class StreamingServerHelper(
                     put("mjpeg", settings.streamBitrateKbps.mjpeg)
                 })
             })
+            put("dogSound", JSONObject().apply {
+                val dog = dogSoundCounter.snapshot
+                put("count", dog.count)
+                put("lastAtMs", dog.lastAtMs)
+                put("lastLabel", dog.lastLabel ?: JSONObject.NULL)
+                put("lastScorePercent", dog.lastScorePercent)
+                put("lastWindowAtMs", dog.lastWindowAtMs)
+                // Exactly 0 means Android is feeding silence, e.g. after a background restart.
+                put("levelPercent", SoundDetectionState.lastRms)
+            })
             put("appVersion", context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty())
         }.toString()
     }

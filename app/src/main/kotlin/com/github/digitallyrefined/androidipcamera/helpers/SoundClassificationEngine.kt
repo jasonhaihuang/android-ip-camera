@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class SoundClassificationEngine(
     private val modelFileProvider: () -> File?,
     private val listener: (label: String?, scorePercent: Float) -> Unit,
+    private val onScores: (FloatArray) -> Unit = {},
 ) : SoundClassifier {
     private class Session(
         val interpreter: Interpreter,
@@ -98,6 +99,7 @@ class SoundClassificationEngine(
 
             val scores = FloatArray(OUTPUT_CLASSES)
             session.output.asFloatBuffer().get(scores)
+            onScores(scores)
             var bestIndex = -1
             var bestScore = 0f
             for (i in scores.indices) {
