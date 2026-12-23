@@ -1,7 +1,7 @@
 {
-  "versionCode": 242,
+  "versionCode": 243,
   "notes": {
-    "zh": ["新增提示升级：有新版本时列出更新内容，点一下就能下载安装", "设置里能看到版本号，可以手动检查更新", "画面设了旋转时，拍快照更快"],
-    "en": ["Get told about new versions, see what changed and install with a tap", "See the installed version in Settings and check for updates there", "Faster snapshots when the picture is rotated"]
+    "zh": ["新增听狗叫：打开「声音检测」和「声音分类」后，会记下狗叫的次数和时间，识别只在手机上做，不上传声音", "听狗叫不用一直开着相机"],
+    "en": ["Counts dog barks: with Sound detection and Classify sounds on, the app keeps the number and time of barks. Everything runs on the phone and no audio is uploaded", "Listening for barks does not need the camera on"]
   }
 }
