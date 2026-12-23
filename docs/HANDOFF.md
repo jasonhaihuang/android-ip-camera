@@ -64,11 +64,14 @@
    - 改法：`helpers/StillSampling.kt` 按目标尺寸和角度选 `inSampleSize`，解码时先缩小（7296×5472 → 720×1280 缩到 1/4），再旋转、裁剪、缩放。解码后的图不会小于目标，`max` 模式和夜间模式不变。全部 357 个单元测试通过（新增 `StillSamplingTest`），arm64 测试版已编译。
    - 下一步：接 USB 装到 Mate 20 Pro（装完要解锁打开一次 App），量 `/video/snapshot` 耗时，并看旋转方向、尺寸 720×1280 是否正确；V30 可一起升级。
    - 顺带注意（没改）：没设裁剪时，4:3 静态图直接缩放到 16:9 视频尺寸，看代码快照会被拉伸变形，待用实图确认。
-   - 12-23 14:00 已把 0.24.1 测试版覆盖装到 Mate 20 Pro。装完手机处于锁屏，相机不可用（快照 503 / 超时），要解锁打开一次 App 后再量耗时。
+   - 12-23 14:00 已把 0.24.1 测试版覆盖装到 Mate 20 Pro。装完手机处于锁屏，相机不可用（快照 503 / 超时），要解锁打开一次 App 后再量耗时。日志原因：锁屏时启动 App，CameraX 绑定后 8 秒没有画面，再退回 Camera1，一次快照要 11 秒以上或超时；和旋转改动无关。
    - 13:39 的一次断线已查清：日志显示有人在手机上退出了 App（`finish-activity`），2 秒后又打开，不是故障。
 8. **App 内提示升级 + 下载页（用户 2026-12-23 要求，进行中）**：参考狼人杀（`/Volumes/DevTools/AI Projects/langren` 的 `site/`，部署在 https://app.lumenwork.dev ），新页面定为 `https://app.lumenwork.dev/ip-camera/`，放说明和安装包（Cloudflare 单文件上限 25 MB，现在约 19 MB）。
    - 已完成（版本 0.24.1 / versionCode 241）：`update/` 包。打开 App 时每天最多查一次 `https://app.lumenwork.dev/ip-camera/update.json`；有新版弹窗显示版本号和新增功能，用户点了才下载，核对大小和 SHA-256 后交给系统安装。设置里新增「关于 → 版本」，点一下手动检查。自动更新不做。单元测试 363 个通过、lint 通过；**界面和真实下载安装还没试**。
    - `update.json` 格式：`{"versionCode":241,"version":"0.24.1","apk":"https://app.lumenwork.dev/ip-camera/….apk","sha256":"…","size":字节数,"notes":{"zh":["…"],"en":["…"]}}`；安装包网址必须在同一域名、https。
    - 等用户定：用正式签名（现在手机上装的是这台 Mac 的测试签名，换签名要卸载重装、重新设置一次），还是继续用现在的签名。定了再装第三台手机（OPPO Reno2 PCKM00，Android 11，adb `aa8ddf18`，现在 IP 192.168.3.101，未固定）。
-   - 还没做：下载页、`site.yml` 取本 App 安装包、发布。改 langren 仓库时用单独的工作树，那边有别的会话在用。
+   - 下载页已做好、**没推送没发布**：langren 仓库本地分支 `ip-camera-page`（`site/apps/ip-camera/`、`site/build.py` 生成 `update.json`、`site.yml` 从本仓库最新 GitHub Release 取安装包；本仓库没有 Release 时跳过这个 App）。用测试安装包在本机生成过网站，校验值一致，手机宽度和首页都看过。`site.yml` 的新步骤还没在 GitHub 上跑过。
+   - 本仓库根目录 `release.json` 写每一版的更新说明，发版时和安装包一起上传；`versionCode` 必须和 `app/build.gradle` 一致，`ReleaseNotesTest` 会检查。
+   - 发版要传到 GitHub Release 的文件：`*-universal-release.apk` 和 `release.json`，标签用 `vX.Y.Z`。然后手动运行 langren 的 `site.yml`。发版和部署前都要用户明确同意。
+   - 改 langren 仓库时用单独的工作树，那边有别的会话在用。
 
