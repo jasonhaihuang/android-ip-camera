@@ -69,7 +69,7 @@
 8. **App 内提示升级 + 下载页（2026-12-23 已上线 0.24.2）**：https://app.lumenwork.dev/ip-camera/ ，和狼人杀同一个网站（langren 仓库的 `site/`，Cloudflare 静态文件，单文件上限 25 MB，正式包约 8 MB）。用户要求安装包只放 Cloudflare，不用 Railway，也不在本公开仓库发 Release。
    - App 端（`update/` 包）：打开 App 时每天最多查一次 `update.json`；有新版弹窗显示版本号和更新内容，点了才下载，核对大小和 SHA-256 后用 FileProvider 打开系统安装界面（0.24.1 用的是 PackageInstaller）。设置「关于 → 版本」可手动检查。只在打开 App 时查，后台不查；不做自动更新。
    - 已验证：线上安装包校验值与本机一致；模拟器（Android 15）装 0.24.1，从网站升到 0.24.2 成功，装完服务自动恢复（`RelaunchReceiver`）。Google Play Protect 第一次会要求扫描，结果是安全。**没验到**：0.24.2 自己的安装界面（要等下一版才能试）、真机上的升级。
-   - 签名（用户 2026-12-23 同意）：沿用现有签名，证书 `cd3da94c…57d2bd`，与 Family Circle 的 `familycircle.keystore`、本机 `~/.android/debug.keystore` 是同一个文件。换了签名手机就装不上更新。上不了 Google Play。已提醒用户另外备份。
+   - 签名（用户 2026-12-23 同意）：沿用现有签名，证书 `cd3da94c…57d2bd`，与 Family Circle 的 `familycircle.keystore`、本机 `~/.android/debug.keystore` 是同一个文件。换了签名手机就装不上更新。上不了 Google Play。2026-12-23 已另外备份到私人 NAS（位置记在 home-assistant 项目的 `docs/待办.md`）。
    - 发版步骤（每次都要用户明确同意）：
      1. 升 `app/build.gradle` 的 `versionCode` / `versionName`，写 `release.json` 的更新说明（`ReleaseNotesTest` 检查两边一致），跑测试。
      2. `./gradlew assembleRelease -PskipSigning -x buildOpenTunnelNative`，对 universal 包先 `zipalign -p 4`，再用上面的签名文件 `apksigner sign`，核对证书。
