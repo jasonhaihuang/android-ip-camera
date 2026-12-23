@@ -81,3 +81,12 @@
    - 源代码：下载页的「修改后的源代码」链接指向本公开仓库。0.24.2 的代码 2026-12-23 经用户同意推到 `origin/main`；以后每次发版都要先征得同意再推，保证链接和安装包一致。
 
 9. **狗叫计数（2026-12-23，提交 `84225ad`，0.24.3 已发布，源代码已推到 `3eaa761`；真机还没实测）**：`helpers/DogSounds.kt` 直接看 YAMNet 每个窗口的狗类分数，不靠音量触发（音量事件的标签来自前一个窗口，常常标错）。结果在 `/info.json` 的 `dogSound`。只需打开 `sound_detection` 和 `sound_classification`，不用开相机。Apple M4 上的安卓模拟器启动识别模型会崩溃（XNNPACK 用了 SME 指令），临时把 `setUseXNNPACK` 改成 false 才能在模拟器里试，不要提交。用途和剩下的步骤见 home-assistant 项目 `docs/待办.md`「用 OPPO 听狗叫」。
+
+10. **D-FINE-N 测试版（2026-12-24，本地分支 `dfine-test`，没推送、没发布、还没装到真机）**：用户同意先在 OPPO（PCKM00）上测速度和温度。
+    - 用法：装测试包后，用已登录的地址请求 `/?ml_model=dfine` 切到新模型，`/?ml_model=lite0` 切回；默认仍是 lite0。`/info.json` 的 `settings` 里有 `mlModel`（实际在用的）、`mlInferenceMs`、`mlInferenceAverageMs`（约最近 20 次）、`mlInferenceCount`。新模型失败时自动用旧模型。
+    - 模型：只打进 debug 包，文件在 `app/src/debug/assets/models/`（不进 git），由 `scripts/convert-dfine.py` 从官方 `ustc-community/dfine-nano-coco` 生成。正式包没有它，会一直用 lite0。
+    - 代码：`helpers/DfineDetection.kt`（识别、「同一位置更像宠物就不算人」）、`helpers/SmoothResize.kt`（带平滑的缩图）。
+    - **三个坑，都已处理**：① 转换工具默认的取点写法让整体慢 7 倍；② 安卓自带缩图太粗，64 张里认出宠物从 36 掉到 24；③ LiteRT 1.4.2 的 SOFTMAX 在宽度不是 4 的倍数时算错（模拟器上确认，真机没单独验），补到 36 宽绕开。
+    - 已验证：378 个单元测试通过；安卓模拟器（关 XNNPACK，M4 上开了会崩）用 App 代码识别 64 张真实画面，认出宠物 35 张，电脑 36 张，白天误认人 0。**没验**：真机速度、温度、XNNPACK 打开时的结果。
+    - 构建：`./gradlew assembleDebug -x buildOpenTunnelNative`，装 `app/build/outputs/apk/debug/androidipcamera-0.24.3-dfine1-arm64-v8a-debug.apk`。
+    - 下一步：OPPO 接 USB → `adb install -r` → 解锁打开一次 App → 切到 dfine，记录耗时，再看 30 分钟以上的温度（现用模型平时约 29℃，插电；有人看实时画面时会升到 30℃ 以上）。温度达到 42℃ 时 HA 停录素材，45℃ App 暂停。

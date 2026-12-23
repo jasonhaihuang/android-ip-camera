@@ -217,6 +217,27 @@ class StreamingService : LifecycleService() {
     private val objectDetector by lazy {
         ObjectDetectionEngine { objectModelStore.resolve() }
     }
+    private val dfineBundled by lazy { DfineDetectionEngine.bundled(this) }
+    private val dfineDetector by lazy { DfineDetectionEngine(this) }
+
+    /** Runs the chosen model on [mlExecutor]; without D-FINE the standard model answers. */
+    private fun classifyObjects(frame: AnalysisFrame): ObjectDetectionEngine.Classification {
+        val choice = ObjectModelChoice.read(PreferenceManager.getDefaultSharedPreferences(this))
+        val started = DfineDetectionEngine.now()
+        if (choice == ObjectModelChoice.DFINE && dfineBundled) {
+            val result = dfineDetector.classify(frame)
+            if (result is ObjectDetectionEngine.Classification.Success) {
+                ObjectInferenceStats.record(ObjectModelChoice.DFINE, DfineDetectionEngine.now() - started)
+                return result
+            }
+        }
+        val fallbackStarted = DfineDetectionEngine.now()
+        return objectDetector.classify(frame).also {
+            if (it is ObjectDetectionEngine.Classification.Success) {
+                ObjectInferenceStats.record(ObjectModelChoice.LITE0, DfineDetectionEngine.now() - fallbackStarted)
+            }
+        }
+    }
     private val mlExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread(r, "MlObjectGate").apply { isDaemon = true }
     }
@@ -924,7 +945,7 @@ class StreamingService : LifecycleService() {
         val generation = ++mlGeneration
         objectModelStore // ensure the model store is initialised
         mlExecutor.execute {
-            val result = objectDetector.classify(frame)
+            val result = classifyObjects(frame)
             if (generation != mlGeneration) return@execute
             val detections = when (result) {
                 is ObjectDetectionEngine.Classification.Success -> result.detections
@@ -5263,6 +5284,10 @@ class StreamingService : LifecycleService() {
                 val percent = value.toIntOrNull()?.coerceIn(0, 100) ?: return
                 prefs.edit { putString(MlDetectionSettings.PREF_CONFIDENCE, percent.toString()) }
             }
+            "ml_model" -> {
+                val choice = ObjectModelChoice.parse(value) ?: return
+                prefs.edit { putString(ObjectModelChoice.PREF, choice) }
+            }
             "ml_people" -> {
                 val next = CameraOsd.parseBoolean(value) ?: return
                 prefs.edit { putBoolean(MlDetectionSettings.PREF_PEOPLE, next) }
@@ -6191,7 +6216,7 @@ class StreamingService : LifecycleService() {
                             mlExecutor.execute {
                                 try {
                                     if (!captureRunning) return@execute
-                                    val result = objectDetector.classify(frame)
+                                    val result = classifyObjects(frame)
                                     if (result is ObjectDetectionEngine.Classification.Success) {
                                         val confidence = MlDetectionSettings.confidence(prefs)
                                         val eventLabels = if (eventNeeded) {
