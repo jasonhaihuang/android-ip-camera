@@ -45,6 +45,7 @@ import com.github.digitallyrefined.androidipcamera.helpers.RtspServer
 import com.github.digitallyrefined.androidipcamera.opentunnel.OpenTunnelConfig
 import com.github.digitallyrefined.androidipcamera.opentunnel.OpenTunnelController
 import com.github.digitallyrefined.androidipcamera.opentunnel.OpenTunnelStatus
+import com.github.digitallyrefined.androidipcamera.update.UpdatePrompt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -58,6 +59,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var viewBinding: ActivityMainBinding
+    private val updatePrompt = UpdatePrompt(this)
     private var streamingService: StreamingService? = null
     private var isBound = false
     private var hasRequestedPermissions = false
@@ -446,6 +448,7 @@ class MainActivity : AppCompatActivity() {
         // Re-apply the bar visibility: a returning activity or dialog may have restored them.
         setFullscreen(userHiddenPreview)
         updateSponsorButtonVisibility()
+        updatePrompt.checkIfDue()
     }
 
     /** The sponsor button is opt-out through the "Hide Sponsor" settings checkbox. */

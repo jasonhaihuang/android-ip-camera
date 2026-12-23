@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Internet permissions for streaming -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Install an update the user chose to download from app.lumenwork.dev. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Server-only mode after a background restart (e.g. MY_PACKAGE_REPLACED) uses the
          connectedDevice foreground type until an activity brings camera/microphone back. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
@@ -91,6 +93,10 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".update.UpdateInstallReceiver"
+            android:exported="false" />
 
         <!-- Reopens the app when an external updater (e.g. Obtainium) replaces it
              while the streaming service was running. -->

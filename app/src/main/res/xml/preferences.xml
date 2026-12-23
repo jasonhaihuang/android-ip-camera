@@ -203,6 +203,16 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/pref_about_category"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:key="app_version"
+            android:title="@string/pref_version"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/pref_sponsor_category"
         app:iconSpaceReserved="false">
         <SwitchPreferenceCompat

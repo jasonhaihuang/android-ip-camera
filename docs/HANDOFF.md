@@ -59,8 +59,16 @@
      - 一次 40 秒测量里出现过 2.9 秒卡顿（测量刚好赶上 App 启动，同时在跑 top），之后三次 15 秒测量最大间隔都是 0.07 秒，没再深查。
    - 构建：`ANDROID_HOME=/Volumes/DevTools/Android/sdk ./gradlew assembleDebug -x buildOpenTunnelNative`（本机没装 NDK 27.2，OpenTunnel 本来就关着）。
 6. 剩下：Wi-Fi 信号要位置权限（等用户定）；后置镜头画面倒 180°（App 里按镜头设旋转）；锁屏几小时/过夜没测。
-7. **旋转后快照慢（2026-12-23 代码已改，还没在手机上实测）**：第二台手机华为 Mate 20 Pro（Android 10，192.168.3.100，设 `rotate=270`、720p、`snapshot_res=stream`）取一张 `/video/snapshot` 要 9.4–10.1 秒，没设旋转时约 2 秒；HA 快照代理 10 秒超时。
+7. **旋转后快照慢（2026-12-23 代码已改并装到 Mate 20 Pro，耗时还没测到）**：第二台手机华为 Mate 20 Pro（Android 10，192.168.3.100，设 `rotate=270`、720p、`snapshot_res=stream`）取一张 `/video/snapshot` 要 9.4–10.1 秒，没设旋转时约 2 秒；HA 快照代理 10 秒超时。
    - 原因（看代码推断）：`transformSnapshot` 把 4000 万像素整图解码、旋转后才缩到视频尺寸。
    - 改法：`helpers/StillSampling.kt` 按目标尺寸和角度选 `inSampleSize`，解码时先缩小（7296×5472 → 720×1280 缩到 1/4），再旋转、裁剪、缩放。解码后的图不会小于目标，`max` 模式和夜间模式不变。全部 357 个单元测试通过（新增 `StillSamplingTest`），arm64 测试版已编译。
    - 下一步：接 USB 装到 Mate 20 Pro（装完要解锁打开一次 App），量 `/video/snapshot` 耗时，并看旋转方向、尺寸 720×1280 是否正确；V30 可一起升级。
    - 顺带注意（没改）：没设裁剪时，4:3 静态图直接缩放到 16:9 视频尺寸，看代码快照会被拉伸变形，待用实图确认。
+   - 12-23 14:00 已把 0.24.1 测试版覆盖装到 Mate 20 Pro。装完手机处于锁屏，相机不可用（快照 503 / 超时），要解锁打开一次 App 后再量耗时。
+   - 13:39 的一次断线已查清：日志显示有人在手机上退出了 App（`finish-activity`），2 秒后又打开，不是故障。
+8. **App 内提示升级 + 下载页（用户 2026-12-23 要求，进行中）**：参考狼人杀（`/Volumes/DevTools/AI Projects/langren` 的 `site/`，部署在 https://app.lumenwork.dev ），新页面定为 `https://app.lumenwork.dev/ip-camera/`，放说明和安装包（Cloudflare 单文件上限 25 MB，现在约 19 MB）。
+   - 已完成（版本 0.24.1 / versionCode 241）：`update/` 包。打开 App 时每天最多查一次 `https://app.lumenwork.dev/ip-camera/update.json`；有新版弹窗显示版本号和新增功能，用户点了才下载，核对大小和 SHA-256 后交给系统安装。设置里新增「关于 → 版本」，点一下手动检查。自动更新不做。单元测试 363 个通过、lint 通过；**界面和真实下载安装还没试**。
+   - `update.json` 格式：`{"versionCode":241,"version":"0.24.1","apk":"https://app.lumenwork.dev/ip-camera/….apk","sha256":"…","size":字节数,"notes":{"zh":["…"],"en":["…"]}}`；安装包网址必须在同一域名、https。
+   - 等用户定：用正式签名（现在手机上装的是这台 Mac 的测试签名，换签名要卸载重装、重新设置一次），还是继续用现在的签名。定了再装第三台手机（OPPO Reno2 PCKM00，Android 11，adb `aa8ddf18`，现在 IP 192.168.3.101，未固定）。
+   - 还没做：下载页、`site.yml` 取本 App 安装包、发布。改 langren 仓库时用单独的工作树，那边有别的会话在用。
+

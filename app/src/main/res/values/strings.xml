@@ -48,6 +48,7 @@
     <string name="open_tunnel_unavailable">OpenTunnel is unavailable on this build</string>
     <string name="permissions_required_message">Camera and notification permissions are required for the camera server to function. Please enable them in App Settings.</string>
     <string name="permissions_required_title">Permissions Required</string>
+    <string name="pref_about_category">About</string>
     <string name="pref_auth_category">Authentication</string>
     <string name="pref_certificate_category">Certificate Settings</string>
     <string name="pref_certificate_password">Certificate Password</string>
@@ -106,6 +107,8 @@
     <string name="pref_tunnel_status">Tunnel Status</string>
     <string name="pref_tunnel_status_summary">Not registered</string>
     <string name="pref_username">Username</string>
+    <string name="pref_version">Version</string>
+    <string name="pref_version_summary">%1$s. Tap to check for updates</string>
     <string name="pref_view_only_enabled">View-only user</string>
     <string name="pref_view_only_enabled_summary">Allow a second login that can watch the stream but cannot change server settings</string>
     <string name="pref_view_only_password">View-only password</string>
@@ -173,4 +176,16 @@
     <string name="streaming_active">Streaming active</string>
     <string name="switch_camera">Switch Camera</string>
     <string name="toggle_preview">Toggle Preview</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_check_failed">Could not check for updates. Check the network and try again.</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_later">Later</string>
+    <string name="update_none">You have the latest version</string>
+    <string name="update_permission_message">Android needs your permission before this app can install its own updates. Turn it on, come back, and check for updates again.</string>
+    <string name="update_permission_open">Open settings</string>
+    <string name="update_permission_title">Allow installing updates</string>
+    <string name="update_versions">Installed: %1$s\nNew: %2$s (%3$d MB)</string>
 </resources>

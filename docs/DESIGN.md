@@ -21,7 +21,7 @@
 
 - HA 推语音或 TTS 给手机播放。
 - 充电保护（以后由 HA 配智能插座做，不放在 App 里）。
-- MQTT、呼叫按钮、桌面模式、自动更新。
+- MQTT、呼叫按钮、桌面模式、自动更新（2026-12-23 用户改为要「提示升级、点了才装」，见 HANDOFF 第 8 条）。
 - 进程级看门狗、改包名、改默认端口：P0 不需要。开机自启实测失败时，再单独提方案给用户定。
 
 构建：本机没装 Rust，用 `./gradlew :app:assembleDebug -x buildOpenTunnelNative` 跳过 OpenTunnel 原生库，App 会自动隐藏远程访问功能。

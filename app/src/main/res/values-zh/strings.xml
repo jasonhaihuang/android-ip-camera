@@ -44,6 +44,7 @@
     <string name="open_tunnel_unavailable">当前版本不支持 OpenTunnel</string>
     <string name="permissions_required_message">摄像头服务需要摄像头和通知权限才能正常工作，请在系统应用设置中开启。</string>
     <string name="permissions_required_title">需要权限</string>
+    <string name="pref_about_category">关于</string>
     <string name="pref_auth_category">身份验证</string>
     <string name="pref_certificate_category">证书设置</string>
     <string name="pref_certificate_password">证书密码</string>
@@ -102,6 +103,8 @@
     <string name="pref_tunnel_status">隧道状态</string>
     <string name="pref_tunnel_status_summary">未注册</string>
     <string name="pref_username">用户名</string>
+    <string name="pref_version">版本</string>
+    <string name="pref_version_summary">%1$s，点一下检查更新</string>
     <string name="pref_view_only_enabled">只读用户</string>
     <string name="pref_view_only_enabled_summary">添加一个只能观看视频流、不能更改服务器设置的第二登录账号</string>
     <string name="pref_view_only_password">只读密码</string>
@@ -167,4 +170,16 @@
     <string name="streaming_active">推流中</string>
     <string name="switch_camera">切换摄像头</string>
     <string name="toggle_preview">切换预览</string>
+    <string name="update_available">有新版本 %1$s</string>
+    <string name="update_check_failed">检查更新失败，请看一下网络再试</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_downloading">正在下载… %1$d%%</string>
+    <string name="update_failed">更新失败：%1$s</string>
+    <string name="update_install">下载并安装</string>
+    <string name="update_later">以后再说</string>
+    <string name="update_none">已经是最新版本</string>
+    <string name="update_permission_message">安卓要先允许本应用安装更新。打开这个开关后返回，再检查一次更新。</string>
+    <string name="update_permission_open">去设置</string>
+    <string name="update_permission_title">允许安装更新</string>
+    <string name="update_versions">当前版本：%1$s\n新版本：%2$s（%3$d MB）</string>
 </resources>

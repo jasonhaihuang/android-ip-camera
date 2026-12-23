@@ -38,6 +38,8 @@ import com.github.digitallyrefined.androidipcamera.helpers.TlsHelper
 import com.github.digitallyrefined.androidipcamera.opentunnel.OpenTunnelConfig
 import com.github.digitallyrefined.androidipcamera.opentunnel.OpenTunnelController
 import com.github.digitallyrefined.androidipcamera.opentunnel.OpenTunnelStatus
+import com.github.digitallyrefined.androidipcamera.update.AppUpdater
+import com.github.digitallyrefined.androidipcamera.update.UpdatePrompt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -170,6 +172,15 @@ class SettingsActivity : AppCompatActivity() {
                 setOnPreferenceChangeListener { _, newValue ->
                     val selected = newValue as String
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selected))
+                    true
+                }
+            }
+
+            findPreference<Preference>("app_version")?.apply {
+                summary = getString(R.string.pref_version_summary, AppUpdater.installedVersionName(requireContext()))
+                val prompt = UpdatePrompt(requireActivity() as AppCompatActivity)
+                setOnPreferenceClickListener {
+                    prompt.check(manual = true)
                     true
                 }
             }
