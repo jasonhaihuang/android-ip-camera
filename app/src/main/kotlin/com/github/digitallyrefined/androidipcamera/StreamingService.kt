@@ -218,14 +218,31 @@ class StreamingService : LifecycleService() {
         ObjectDetectionEngine { objectModelStore.resolve() }
     }
     private val dfineBundled by lazy { DfineDetectionEngine.bundled(this) }
+    /** Only touched on [mlExecutor]. */
+    private var dfineProven = false
     private val dfineDetector by lazy { DfineDetectionEngine(this) }
 
     /** Runs the chosen model on [mlExecutor]; without D-FINE the standard model answers. */
     private fun classifyObjects(frame: AnalysisFrame): ObjectDetectionEngine.Classification {
-        val choice = ObjectModelChoice.read(PreferenceManager.getDefaultSharedPreferences(this))
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        if (!dfineProven && prefs.getBoolean(ObjectModelChoice.PREF_STARTING, false)) {
+            Log.w(TAG, "D-FINE-N crashed on its first run; back to the standard model")
+            prefs.edit(commit = true) {
+                putString(ObjectModelChoice.PREF, ObjectModelChoice.afterRestart(ObjectModelChoice.read(prefs), true))
+                remove(ObjectModelChoice.PREF_STARTING)
+            }
+        }
+        val choice = ObjectModelChoice.read(prefs)
         val started = DfineDetectionEngine.now()
         if (choice == ObjectModelChoice.DFINE && dfineBundled) {
+            // A native crash cannot be caught, and the service restarts itself: leave a mark first.
+            val firstRun = !dfineProven
+            if (firstRun) prefs.edit(commit = true) { putBoolean(ObjectModelChoice.PREF_STARTING, true) }
             val result = dfineDetector.classify(frame)
+            if (firstRun) {
+                dfineProven = true
+                prefs.edit { remove(ObjectModelChoice.PREF_STARTING) }
+            }
             if (result is ObjectDetectionEngine.Classification.Success) {
                 ObjectInferenceStats.record(ObjectModelChoice.DFINE, DfineDetectionEngine.now() - started)
                 return result

@@ -52,6 +52,12 @@ class DfineOutputTest {
     }
 
     @Test
+    fun `a crash on the first run goes back to the standard model`() {
+        assertEquals("lite0", ObjectModelChoice.afterRestart("dfine", true))
+        assertEquals("dfine", ObjectModelChoice.afterRestart("dfine", false))
+    }
+
+    @Test
     fun `timing restarts when the model changes`() {
         ObjectInferenceStats.record("a", 100)
         ObjectInferenceStats.record("a", 300)

@@ -631,6 +631,7 @@ Settings can be changed dynamically by passing query parameters in HTTP GET requ
   * `motion_arm_schedule=<true|false>` / `motion_arm_start=<HH:mm>` / `motion_arm_end=<HH:mm>` / `motion_arm_days=<0..127>`: Arm the detection only inside the window/day mask.
   * `motion_cooldown_seconds=<0..3600>`: Quiet time that groups recurring motion into one notification session and one alert. ONVIF motion state clears about five seconds after the last motion frame.
   * `ml_detection=<true|false>` / `ml_confidence=<0..100>` / `ml_people`, `ml_animals`, `ml_vehicles=<true|false>`: Independent detection-notification switches. `ml_detection` is **Notify on motion** (any motion); the class switches enable **People**, **Animals** and **Vehicles** alerts and their ONVIF object events.
+  * `ml_model=lite0|dfine`: Object model to run. `lite0` is the default; `dfine` is the bundled D-FINE-N on trial, slower but better at pets. `/info.json` reports `mlModel`, `mlInferenceMs`, `mlInferenceAverageMs` and `mlInferenceCount`.
   * `ml_model_download=true`: Download and verify the optional EfficientDet-Lite0 model.
   * `sound_detection=<true|false>` / `sound_threshold=<0..100>` / `sound_adaptive_floor=<true|false>` / `sound_cooldown_seconds=<0..3600>`: RMS sound trigger settings.
   * `sound_classification=<true|false>` / `sound_confidence=<0..100>`: YAMNet labels on sound events (annotate-only).

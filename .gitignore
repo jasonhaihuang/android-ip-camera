@@ -26,5 +26,5 @@ opentunnel-native/target
 _wsl_*.sh
 .DS_Store
 
-# D-FINE-N test model for debug builds; made by scripts/convert-dfine.py
-app/src/debug/assets/models/*.tflite
+# D-FINE-N model; made by scripts/convert-dfine.py
+app/src/main/assets/models/*.tflite

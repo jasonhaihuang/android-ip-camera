@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Convert the official D-FINE-N weights to a LiteRT model for the debug build.
+"""Convert the official D-FINE-N weights to the LiteRT model bundled in the app.
 
   uv venv -p 3.12 .venv && uv pip install -p .venv litert-torch transformers pillow
-  .venv/bin/python scripts/convert-dfine.py WEIGHTS_DIR app/src/debug/assets/models/dfine_n_640.tflite
+  .venv/bin/python scripts/convert-dfine.py WEIGHTS_DIR app/src/main/assets/models/dfine_n_640.tflite
 
 WEIGHTS_DIR holds model.safetensors, config.json and preprocessor_config.json from
 https://huggingface.co/ustc-community/dfine-nano-coco (Apache-2.0). Do not start from

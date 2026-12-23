@@ -1,7 +1,7 @@
 {
-  "versionCode": 243,
+  "versionCode": 244,
   "notes": {
-    "zh": ["新增听狗叫：打开「声音检测」和「声音分类」后，会记下狗叫的次数和时间，识别只在手机上做，不上传声音", "听狗叫不用一直开着相机"],
-    "en": ["Counts dog barks: with Sound detection and Classify sounds on, the app keeps the number and time of barks. Everything runs on the phone and no audio is uploaded", "Listening for barks does not need the camera on"]
+    "zh": ["试用新的识别模型，认猫狗更准，也更少把狗当成人。默认不开，先在一台手机上测速度和温度", "安装包变大了（约 23 MB），因为带了新模型"],
+    "en": ["Trial of a new detection model that is better at cats and dogs and mistakes fewer dogs for people. Off by default while its speed and heat are tested on one phone", "The download is larger (about 23 MB) because it carries the new model"]
   }
 }

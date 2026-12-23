@@ -18,7 +18,7 @@ import java.nio.ByteOrder
 import kotlin.math.max
 import kotlin.math.min
 
-/** Which object model runs. D-FINE-N is a trial that only exists in builds carrying its asset. */
+/** Which object model runs. D-FINE-N is a trial and never the default. */
 object ObjectModelChoice {
     const val PREF = "ml_model"
     const val LITE0 = "lite0"
@@ -27,6 +27,12 @@ object ObjectModelChoice {
     fun parse(value: String?): String? = value?.takeIf { it == LITE0 || it == DFINE }
 
     fun read(prefs: SharedPreferences): String = parse(prefs.getString(PREF, null)) ?: LITE0
+
+    /** Set while D-FINE makes its first run; still set after a restart means that run crashed. */
+    const val PREF_STARTING = "ml_model_starting"
+
+    /** The model to use after a restart: back to the standard one if D-FINE took the app down. */
+    fun afterRestart(chosen: String, wasStarting: Boolean): String = if (wasStarting) LITE0 else chosen
 }
 
 /** Timing of recent object inferences, for /info.json. */

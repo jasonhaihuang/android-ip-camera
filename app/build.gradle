@@ -23,8 +23,8 @@ android {
         applicationId = "com.github.digitallyrefined.androidipcamera"
         minSdk = 24
         targetSdk = 36
-        versionCode = 243
-        versionName = "0.24.3"
+        versionCode = 244
+        versionName = "0.24.4"
 
         // https://f-droid.org/docs/Reproducible_Builds/#pngs-generated-from-vector-drawables
         vectorDrawables.generatedDensities = []
@@ -81,7 +81,6 @@ android {
     buildTypes {
         debug {
             minifyEnabled = false
-            versionNameSuffix = '-dfine1'
             // https://f-droid.org/docs/Reproducible_Builds/#png-crushcrunch
             crunchPngs = false
         }
