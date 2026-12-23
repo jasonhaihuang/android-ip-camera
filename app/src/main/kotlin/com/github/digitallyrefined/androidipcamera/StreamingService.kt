@@ -4209,7 +4209,26 @@ class StreamingService : LifecycleService() {
             maskZones.isEmpty()
         ) return jpeg
         return try {
-            val decoded = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: return jpeg
+            // Shrink while decoding when the result is scaled to the stream's size anyway: turning
+            // the full-resolution still first took ~9 s for 40 MP. The size to cover is the frame
+            // before the crop, so a cropped region keeps enough pixels too.
+            val sample = if (scaling && sensorRotationDegrees == 0) {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, bounds)
+                StillSampling.sampleSize(
+                    bounds.outWidth,
+                    bounds.outHeight,
+                    if (cropAspectWidth > 0) cropAspectWidth else scaleWidth,
+                    if (cropAspectHeight > 0) cropAspectHeight else scaleHeight,
+                    angle,
+                )
+            } else 1
+            val decoded = BitmapFactory.decodeByteArray(
+                jpeg,
+                0,
+                jpeg.size,
+                BitmapFactory.Options().apply { inSampleSize = sample },
+            ) ?: return jpeg
             val allocated = LinkedHashSet<Bitmap>()
             allocated.add(decoded)
             var current = NightStillTransform.toTargetOrientation(
@@ -4293,7 +4312,7 @@ class StreamingService : LifecycleService() {
                         current = masked
                     }
                 }
-                if (current === decoded) return jpeg
+                if (current === decoded && sample == 1) return jpeg
                 val out = ByteArrayOutputStream(jpeg.size)
                 try {
                     current.compress(Bitmap.CompressFormat.JPEG, 95, out)

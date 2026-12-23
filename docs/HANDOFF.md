@@ -59,3 +59,8 @@
      - 一次 40 秒测量里出现过 2.9 秒卡顿（测量刚好赶上 App 启动，同时在跑 top），之后三次 15 秒测量最大间隔都是 0.07 秒，没再深查。
    - 构建：`ANDROID_HOME=/Volumes/DevTools/Android/sdk ./gradlew assembleDebug -x buildOpenTunnelNative`（本机没装 NDK 27.2，OpenTunnel 本来就关着）。
 6. 剩下：Wi-Fi 信号要位置权限（等用户定）；后置镜头画面倒 180°（App 里按镜头设旋转）；锁屏几小时/过夜没测。
+7. **旋转后快照慢（2026-12-23 代码已改，还没在手机上实测）**：第二台手机华为 Mate 20 Pro（Android 10，192.168.3.100，设 `rotate=270`、720p、`snapshot_res=stream`）取一张 `/video/snapshot` 要 9.4–10.1 秒，没设旋转时约 2 秒；HA 快照代理 10 秒超时。
+   - 原因（看代码推断）：`transformSnapshot` 把 4000 万像素整图解码、旋转后才缩到视频尺寸。
+   - 改法：`helpers/StillSampling.kt` 按目标尺寸和角度选 `inSampleSize`，解码时先缩小（7296×5472 → 720×1280 缩到 1/4），再旋转、裁剪、缩放。解码后的图不会小于目标，`max` 模式和夜间模式不变。全部 357 个单元测试通过（新增 `StillSamplingTest`），arm64 测试版已编译。
+   - 下一步：接 USB 装到 Mate 20 Pro（装完要解锁打开一次 App），量 `/video/snapshot` 耗时，并看旋转方向、尺寸 720×1280 是否正确；V30 可一起升级。
+   - 顺带注意（没改）：没设裁剪时，4:3 静态图直接缩放到 16:9 视频尺寸，看代码快照会被拉伸变形，待用实图确认。
