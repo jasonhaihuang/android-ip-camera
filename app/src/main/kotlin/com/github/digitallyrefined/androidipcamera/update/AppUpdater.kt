@@ -1,10 +1,8 @@
 package com.github.digitallyrefined.androidipcamera.update
 
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInstaller
-import android.os.Build
+import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -88,38 +86,17 @@ object AppUpdater {
         }
 
     /**
-     * Ask the system to install [apk]. Android shows its own confirmation, and refuses an APK that
-     * is not signed with the same key as the installed app.
+     * Open the system installer on [apk]. ACTION_VIEW is what vendor installers (EMUI, MagicUI,
+     * ColorOS) handle with their own screens. Android asks the user to confirm, and refuses an APK
+     * that is not signed with the same key as the installed app.
      */
-    suspend fun install(context: Context, apk: File) = withContext(Dispatchers.IO) {
-        val installer = context.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(context.packageName)
-            setSize(apk.length())
-        }
-        val id = installer.createSession(params)
-        try {
-            installer.openSession(id).use { session ->
-                session.openWrite("update.apk", 0, apk.length()).use { output ->
-                    apk.inputStream().use { it.copyTo(output) }
-                    session.fsync(output)
-                }
-                // The installer fills in the status extras, so the intent has to be mutable.
-                val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-                val status = PendingIntent.getBroadcast(
-                    context,
-                    id,
-                    Intent(context, UpdateInstallReceiver::class.java),
-                    PendingIntent.FLAG_UPDATE_CURRENT or mutable,
-                )
-                session.commit(status.intentSender)
-            }
-        } catch (e: Exception) {
-            try { installer.abandonSession(id) } catch (_: Exception) {}
-            throw e
-        } finally {
-            apk.delete()
-        }
+    fun install(context: Context, apk: File) {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 
     private fun open(url: String): HttpURLConnection {

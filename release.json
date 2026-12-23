@@ -1,5 +1,5 @@
 {
-  "versionCode": 241,
+  "versionCode": 242,
   "notes": {
     "zh": ["新增提示升级：有新版本时列出更新内容，点一下就能下载安装", "设置里能看到版本号，可以手动检查更新", "画面设了旋转时，拍快照更快"],
     "en": ["Get told about new versions, see what changed and install with a tap", "See the installed version in Settings and check for updates there", "Faster snapshots when the picture is rotated"]

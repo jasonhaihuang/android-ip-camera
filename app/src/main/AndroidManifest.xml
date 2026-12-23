@@ -94,9 +94,16 @@
             </intent-filter>
         </receiver>
 
-        <receiver
-            android:name=".update.UpdateInstallReceiver"
-            android:exported="false" />
+        <!-- Lets the system installer read a downloaded update. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
 
         <!-- Reopens the app when an external updater (e.g. Obtainium) replaces it
              while the streaming service was running. -->

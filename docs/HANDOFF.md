@@ -69,7 +69,9 @@
 8. **App 内提示升级 + 下载页（用户 2026-12-23 要求，进行中）**：参考狼人杀（`/Volumes/DevTools/AI Projects/langren` 的 `site/`，部署在 https://app.lumenwork.dev ），新页面定为 `https://app.lumenwork.dev/ip-camera/`，放说明和安装包（Cloudflare 单文件上限 25 MB，现在约 19 MB）。
    - 已完成（版本 0.24.1 / versionCode 241）：`update/` 包。打开 App 时每天最多查一次 `https://app.lumenwork.dev/ip-camera/update.json`；有新版弹窗显示版本号和新增功能，用户点了才下载，核对大小和 SHA-256 后交给系统安装。设置里新增「关于 → 版本」，点一下手动检查。自动更新不做。单元测试 363 个通过、lint 通过；**界面和真实下载安装还没试**。
    - `update.json` 格式：`{"versionCode":241,"version":"0.24.1","apk":"https://app.lumenwork.dev/ip-camera/….apk","sha256":"…","size":字节数,"notes":{"zh":["…"],"en":["…"]}}`；安装包网址必须在同一域名、https。
-   - 等用户定：用正式签名（现在手机上装的是这台 Mac 的测试签名，换签名要卸载重装、重新设置一次），还是继续用现在的签名。定了再装第三台手机（OPPO Reno2 PCKM00，Android 11，adb `aa8ddf18`，现在 IP 192.168.3.101，未固定）。
+   - 签名（2026-12-23 核对）：手机上现装的测试签名（证书 `cd3da94c…57d2bd`）与 Family Circle 固定使用的 `familycircle.keystore` 是同一个文件（校验值相同）。**建议照 Family Circle 沿用它**，手机不用卸载重装；代价是两个 App 共用一把钥匙，且上不了 Google Play。**等用户确认**，并提醒用户把签名文件另外备份一份（现在两份都在这台 Mac 上，git 不收）。
+   - 0.24.2（242）：安装改为和 Family Circle 一样，用 FileProvider 打开系统安装界面（照顾华为、荣耀、OPPO 的系统），去掉了 PackageInstaller 那套。Mate 20 Pro 上装的还是 0.24.1，正好拿来试第一次升级。
+   - 第三台手机（OPPO Reno2 PCKM00，Android 11，adb `aa8ddf18`，IP 192.168.3.101 未固定）等签名确认后再装。
    - 下载页已做好、**没推送没发布**：langren 仓库本地分支 `ip-camera-page`（`site/apps/ip-camera/`、`site/build.py` 生成 `update.json`、`site.yml` 从本仓库最新 GitHub Release 取安装包；本仓库没有 Release 时跳过这个 App）。用测试安装包在本机生成过网站，校验值一致，手机宽度和首页都看过。`site.yml` 的新步骤还没在 GitHub 上跑过。
    - 本仓库根目录 `release.json` 写每一版的更新说明，发版时和安装包一起上传；`versionCode` 必须和 `app/build.gradle` 一致，`ReleaseNotesTest` 会检查。
    - 发版要传到 GitHub Release 的文件：`*-universal-release.apk` 和 `release.json`，标签用 `vX.Y.Z`。然后手动运行 langren 的 `site.yml`。发版和部署前都要用户明确同意。
