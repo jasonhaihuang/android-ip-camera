@@ -66,15 +66,16 @@
    - 顺带注意（没改）：没设裁剪时，4:3 静态图直接缩放到 16:9 视频尺寸，看代码快照会被拉伸变形，待用实图确认。
    - 12-23 14:00 已把 0.24.1 测试版覆盖装到 Mate 20 Pro。装完手机处于锁屏，相机不可用（快照 503 / 超时），要解锁打开一次 App 后再量耗时。日志原因：锁屏时启动 App，CameraX 绑定后 8 秒没有画面，再退回 Camera1，一次快照要 11 秒以上或超时；和旋转改动无关。
    - 13:39 的一次断线已查清：日志显示有人在手机上退出了 App（`finish-activity`），2 秒后又打开，不是故障。
-8. **App 内提示升级 + 下载页（用户 2026-12-23 要求，进行中）**：参考狼人杀（`/Volumes/DevTools/AI Projects/langren` 的 `site/`，部署在 https://app.lumenwork.dev ），新页面定为 `https://app.lumenwork.dev/ip-camera/`，放说明和安装包（Cloudflare 单文件上限 25 MB，现在约 19 MB）。
-   - 已完成（版本 0.24.1 / versionCode 241）：`update/` 包。打开 App 时每天最多查一次 `https://app.lumenwork.dev/ip-camera/update.json`；有新版弹窗显示版本号和新增功能，用户点了才下载，核对大小和 SHA-256 后交给系统安装。设置里新增「关于 → 版本」，点一下手动检查。自动更新不做。单元测试 363 个通过、lint 通过；**界面和真实下载安装还没试**。
-   - `update.json` 格式：`{"versionCode":241,"version":"0.24.1","apk":"https://app.lumenwork.dev/ip-camera/….apk","sha256":"…","size":字节数,"notes":{"zh":["…"],"en":["…"]}}`；安装包网址必须在同一域名、https。
-   - 签名（2026-12-23 核对）：手机上现装的测试签名（证书 `cd3da94c…57d2bd`）与 Family Circle 固定使用的 `familycircle.keystore` 是同一个文件（校验值相同）。**建议照 Family Circle 沿用它**，手机不用卸载重装；代价是两个 App 共用一把钥匙，且上不了 Google Play。**等用户确认**，并提醒用户把签名文件另外备份一份（现在两份都在这台 Mac 上，git 不收）。
-   - 0.24.2（242）：安装改为和 Family Circle 一样，用 FileProvider 打开系统安装界面（照顾华为、荣耀、OPPO 的系统），去掉了 PackageInstaller 那套。Mate 20 Pro 上装的还是 0.24.1，正好拿来试第一次升级。
-   - 第三台手机（OPPO Reno2 PCKM00，Android 11，adb `aa8ddf18`，IP 192.168.3.101 未固定）等签名确认后再装。
-   - 下载页已做好、**没推送没发布**：langren 仓库本地分支 `ip-camera-page`（`site/apps/ip-camera/`、`site/build.py` 生成 `update.json`、`site.yml` 从 langren 仓库的 `ipcam-v*` Release 取安装包；没有时跳过这个 App）。用测试安装包在本机生成过网站，校验值一致，手机宽度和首页都看过。`site.yml` 的新步骤还没在 GitHub 上跑过。
-   - 本仓库根目录 `release.json` 写每一版的更新说明，发版时和安装包一起上传；`versionCode` 必须和 `app/build.gradle` 一致，`ReleaseNotesTest` 会检查。
-   - **用户要求安装包只放 Cloudflare**（`app.lumenwork.dev`，静态文件，单个上限 25 MB，现在约 20 MB；不用 Railway，也不在本公开仓库发 Release）。部署用的那份传到私有的 langren 仓库：`gh release create ipcam-vX.Y.Z <universal 安装包> release.json --latest=false -R jasonhaihuang/langren`（`--latest=false` 不能漏，否则顶掉狼人杀的最新版），再手动运行 langren 的 `site.yml`。发版和部署前都要用户明确同意。
-   - 发布前要定用哪种构建：debug 构建能直接用但可被调试；用同一个签名打 release 构建更合适，需要本机 `signing.properties`（不提交）。
+8. **App 内提示升级 + 下载页（2026-12-23 已上线 0.24.2）**：https://app.lumenwork.dev/ip-camera/ ，和狼人杀同一个网站（langren 仓库的 `site/`，Cloudflare 静态文件，单文件上限 25 MB，正式包约 8 MB）。用户要求安装包只放 Cloudflare，不用 Railway，也不在本公开仓库发 Release。
+   - App 端（`update/` 包）：打开 App 时每天最多查一次 `update.json`；有新版弹窗显示版本号和更新内容，点了才下载，核对大小和 SHA-256 后用 FileProvider 打开系统安装界面（0.24.1 用的是 PackageInstaller）。设置「关于 → 版本」可手动检查。只在打开 App 时查，后台不查；不做自动更新。
+   - 已验证：线上安装包校验值与本机一致；模拟器（Android 15）装 0.24.1，从网站升到 0.24.2 成功，装完服务自动恢复（`RelaunchReceiver`）。Google Play Protect 第一次会要求扫描，结果是安全。**没验到**：0.24.2 自己的安装界面（要等下一版才能试）、真机上的升级。
+   - 签名（用户 2026-12-23 同意）：沿用现有签名，证书 `cd3da94c…57d2bd`，与 Family Circle 的 `familycircle.keystore`、本机 `~/.android/debug.keystore` 是同一个文件。换了签名手机就装不上更新。上不了 Google Play。已提醒用户另外备份。
+   - 发版步骤（每次都要用户明确同意）：
+     1. 升 `app/build.gradle` 的 `versionCode` / `versionName`，写 `release.json` 的更新说明（`ReleaseNotesTest` 检查两边一致），跑测试。
+     2. `./gradlew assembleRelease -PskipSigning -x buildOpenTunnelNative`，对 universal 包先 `zipalign -p 4`，再用上面的签名文件 `apksigner sign`，核对证书。
+     3. `gh release create ipcam-vX.Y.Z <安装包> release.json --latest=false -R jasonhaihuang/langren`（私有仓库；`--latest=false` 不能漏，否则顶掉狼人杀的最新版）。
+     4. 确认 langren 没有正在跑的发布，再 `gh workflow run site.yml -R jasonhaihuang/langren --ref main`，然后核对 `update.json` 和安装包。
+   - 已知缺口：没有打包 OpenTunnel 组件，App 里的「远程访问」用不了；局域网和 HA 不受影响。
+   - 待办：Mate 20 Pro（装的 0.24.1）解锁后打开 App 试升级；第三台 OPPO Reno2（PCKM00，Android 11，adb `aa8ddf18`，IP 192.168.3.101 未固定）装 0.24.2，12-23 试装时锁屏没人确认，没装上；V30 还是旧版，要手动装一次。
    - 改 langren 仓库时用单独的工作树，那边有别的会话在用。
 
